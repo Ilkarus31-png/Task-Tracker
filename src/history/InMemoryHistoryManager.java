@@ -1,18 +1,12 @@
-package Task_Tracker.src.manager;
+package Task_Tracker.src.history;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import Task_Tracker.src.type_task.Epic;
-import Task_Tracker.src.type_task.SubTask;
-import Task_Tracker.src.type_task.Task;
+import Task_Tracker.src.modelType.Task;
 
 public class InMemoryHistoryManager implements HistoryManager {
-
-    public InMemoryHistoryManager () {
-
-    }
 
     private static class Node {
 
@@ -101,5 +95,5 @@ public class InMemoryHistoryManager implements HistoryManager {
         Node node = nodeHashMap.remove(id);
         removeNode(node);
     }
-    
+
 }

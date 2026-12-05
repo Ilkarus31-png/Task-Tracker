@@ -4,56 +4,68 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import Task_Tracker.src.type_task.Epic;
-import Task_Tracker.src.type_task.Status;
-import Task_Tracker.src.type_task.SubTask;
-import Task_Tracker.src.type_task.Task;
+import Task_Tracker.src.enums.Status;
+import Task_Tracker.src.history.HistoryManager;
+import Task_Tracker.src.modelType.Epic;
+import Task_Tracker.src.modelType.SubTask;
+import Task_Tracker.src.modelType.Task;
 
 public class InMemoryTaskManager implements ITaskManager{
-    private int id = 1;
-    private HashMap<Integer, Epic> epics = new HashMap<>();
-    private HashMap<Integer, SubTask> subTasks = new HashMap<>();
-    private HashMap<Integer, Task> tasks = new HashMap<>();
+    protected int id = 1;
+    protected HashMap<Integer, Epic> epics = new HashMap<>();
+    protected HashMap<Integer, SubTask> subTasks = new HashMap<>();
+    protected HashMap<Integer, Task> tasks = new HashMap<>();
 
-    private final HistoryManager historyManager;
+    protected final HistoryManager historyManager;
 
     public InMemoryTaskManager (HistoryManager historyImplementation) {
         this.historyManager = historyImplementation;
     }
 
     @Override
-    public void addEpic(Epic epic) {
-        if (epic == null) return;
+    public Epic addEpic(String name, String sipattama) {
 
-        epic.setId(id);
+        Epic epic = new Epic(name, sipattama, id);
+
+        if (epic == null) return null;
+
         epics.put(id, epic);
         updateEpicStatus(epic);
-
         id++;
+
+        return epic;
     }
     @Override
-    public void addSubTask(SubTask subTask) {
-        if (subTask == null) return;
+    public SubTask addSubTask(String name, String sipattama, int epicId) {
+        Epic epic = epics.get(epicId);
 
-        Epic epic = epics.get(subTask.getEpicId());
+        SubTask subTask = new SubTask(name, sipattama, id, epicId);
 
-        if (epic == null) { return; }
+        if (subTask == null) return null;
 
-        subTask.setId(id);
+        if (epic == null) { return null; }
+
         subTasks.put(id, subTask);
         epic.addSubTaskId(subTask.getId());
         updateEpicStatus(epic);
 
         id++;
+
+        return subTask;
+
     }
     @Override
-    public void addTask(Task task) {
+    public Task addTask(String name, String sipattama) {
 
-        if (task == null) return;
+        Task task = new Task(name, sipattama, id);
 
-        task.setId(id);
+        if (task == null) return null;
+
         tasks.put(id, task);
+
         id++;
+
+        return task;
     }
 
     @Override
@@ -253,5 +265,10 @@ public class InMemoryTaskManager implements ITaskManager{
     @Override
     public List<Task> getHistory() {
         return historyManager.getHistory();
+    }
+
+    @Override
+    public void remove(int id) {
+        historyManager.remove(id);
     }
 }

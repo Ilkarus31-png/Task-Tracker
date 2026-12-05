@@ -1,4 +1,4 @@
-package Task_Tracker.src.type_task;
+package Task_Tracker.src.modelType;
 
 public class SubTask extends Task{
     

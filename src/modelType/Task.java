@@ -1,4 +1,6 @@
-package Task_Tracker.src.type_task;
+package Task_Tracker.src.modelType;
+
+import Task_Tracker.src.enums.Status;
 
 public class Task {
     protected String name;
@@ -6,10 +8,15 @@ public class Task {
     protected int id;
     protected Status statusTask = Status.NEW;
 
-    public Task(String name, String sipattama, int id) {
+    public Task (String name, String sipattama, int id) {
         this.name = name;
         this.sipattama = sipattama;
         this.id = id;
+    }
+
+    public Task (String name, String sipattama, int id, Status statusTask) {
+        this(name, sipattama, id);
+        this.statusTask = statusTask;
     }
 
     

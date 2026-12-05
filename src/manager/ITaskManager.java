@@ -3,15 +3,15 @@ package Task_Tracker.src.manager;
 import java.util.ArrayList;
 import java.util.List;
 
-import Task_Tracker.src.type_task.Epic;
-import Task_Tracker.src.type_task.SubTask;
-import Task_Tracker.src.type_task.Task;
+import Task_Tracker.src.modelType.Epic;
+import Task_Tracker.src.modelType.SubTask;
+import Task_Tracker.src.modelType.Task;
 
 public interface ITaskManager {
 
-    void addEpic(Epic epic);
-    void addSubTask(SubTask subTask);
-    void addTask(Task task);
+    Epic addEpic(String name, String sipattama);
+    SubTask addSubTask(String name, String sipattama, int epicId);
+    Task addTask(String name, String sipattama);
 
     ArrayList<Epic> getEpics();
     ArrayList<SubTask> getSubTask();
@@ -37,4 +37,5 @@ public interface ITaskManager {
     void updateEpicStatus (Epic epic);
 
     List<Task> getHistory();
+    public void remove(int id);
 }

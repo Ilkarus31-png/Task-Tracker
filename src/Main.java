@@ -1,16 +1,16 @@
 package Task_Tracker.src;
 
 import Task_Tracker.src.manager.Managers;
+import Task_Tracker.src.modelType.Epic;
+import Task_Tracker.src.modelType.SubTask;
+import Task_Tracker.src.modelType.Task;
+import Task_Tracker.src.enums.Status;
 import Task_Tracker.src.manager.ITaskManager;
-import Task_Tracker.src.type_task.Epic;
-import Task_Tracker.src.type_task.Status;
-import Task_Tracker.src.type_task.SubTask;
-import Task_Tracker.src.type_task.Task;
 
 public class Main {
     public static void main(String[] args) {
 
-        ITaskManager manager = Managers.getDefault();
+        /*ITaskManager manager = Managers.getDefault();
 
         System.out.println("Создал обычные задачи");
         Task task1 = new Task("Помыть посуду", "Вечером после ужина", 500);
@@ -60,7 +60,7 @@ public class Main {
 
         System.out.println("Подзадачи эпика");
         for (SubTask s : manager.getSubTasksFromEpic(epic.getId())) {
-        	System.out.println("- " + s.getName() + " (" + s.getStatus() + ")");
+            System.out.println("- " + s.getName() + " (" + s.getStatus() + ")");
         }
 
         System.out.println();
@@ -107,12 +107,14 @@ public class Main {
         System.out.println("\nЕще раз получил Эпик");
         manager.getByIdEpic(epic.getId());
         System.out.println("\n" + manager.getHistory());
+        manager.remove(1);
+        System.out.println("\nУдалил задачу 1 ид\n" + manager.getHistory());
+
 
         System.out.println("\nУдалил 2 подзадачи");
         manager.removeSubTaskById(sub1.getId());
         manager.removeEpicById(epic.getId());
         System.out.println("\n" + manager.getHistory());
-
 
 
 
@@ -144,7 +146,34 @@ public class Main {
         System.out.println("Удалил эпик");
         manager.removeEpicById(epic.getId());
         System.out.println("Эпиков в менеджере: " + manager.getEpics().size());
-    }
+        */
+        ITaskManager manager = Managers.getFileBacked();
 
-    
+        Task task_1 = manager.addTask("Помыть посуду", "Вечером после ужина");
+        Task task_2 = manager.addTask("Купить хлеб", "В магазине у дома");
+
+        Epic epic_1 = manager.addEpic("Ремонт кухни", "Полный ремонт");
+        Epic epic_2 = manager.addEpic("Реставрация сервиза", "Полный ремонт");
+
+        SubTask subTask_1_1 = manager.addSubTask("Снять старые обои", "Стена у окна", epic_1.getId());
+        SubTask subTask_1_2 = manager.addSubTask("Купить краску", "Белая матовая", epic_1.getId());
+        subTask_1_1.setStatus(Status.IN_PROGRESS);
+        manager.upateSubTaskById(subTask_1_1, subTask_1_1.getId());
+        subTask_1_2.setStatus(Status.IN_PROGRESS);
+        manager.upateSubTaskById(subTask_1_2, subTask_1_2.getId());
+
+        SubTask subTask_2_1 = manager.addSubTask("Достать сервиз", "Шкаф в зале", epic_2.getId());
+        SubTask subTask_2_2 = manager.addSubTask("Купить клей", "ПВА", epic_2.getId());
+        subTask_2_1.setStatus(Status.DONE);
+        manager.upateSubTaskById(subTask_2_1, subTask_2_1.getId());
+        subTask_2_2.setStatus(Status.DONE);
+        manager.upateSubTaskById(subTask_2_2, subTask_2_2.getId());
+
+        manager.getIdTask(task_1.getId());
+        manager.getByIdEpic(epic_1.getId());
+        manager.getByIdSubTask(subTask_1_1.getId());
+
+        System.out.println("\n" + manager.getHistory());
+
+    }
 }
