@@ -1,0 +1,11 @@
+id,type,name,status,description,epic
+1,TASK,Помыть посуду,NEW,Вечером после ужина,
+2,TASK,Купить хлеб,NEW,В магазине у дома,
+3,EPIC,Ремонт кухни,IN_PROGRESS,Полный ремонт,
+4,EPIC,Реставрация сервиза,DONE,Полный ремонт,
+5,SUBTASK,Снять старые обои,IN_PROGRESS,Стена у окна,3
+6,SUBTASK,Купить краску,IN_PROGRESS,Белая матовая,3
+7,SUBTASK,Достать сервиз,DONE,Шкаф в зале,4
+8,SUBTASK,Купить клей,DONE,ПВА,4
+
+[1,5,3,4]
