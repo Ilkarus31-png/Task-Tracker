@@ -1,0 +1,14 @@
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/Main.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/enums/Status.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/enums/Types.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/exceptions/ManagerReaderException.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/exceptions/ManagerSaveException.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/fileBacked/FileBackedTaskManager.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/history/HistoryManager.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/history/InMemoryHistoryManager.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/manager/ITaskManager.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/manager/InMemoryTaskManager.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/manager/Managers.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/modelType/Epic.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/modelType/SubTask.java
+/home/ilya/Документы/Бэк_Жаба/Education/Task_Tracker/demo/src/main/java/labs/task_tracker/modelType/Task.java

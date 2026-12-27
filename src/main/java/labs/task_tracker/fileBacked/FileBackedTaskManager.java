@@ -1,38 +1,39 @@
 package labs.task_tracker.fileBacked;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringJoiner;
+
+import labs.task_tracker.enums.Status;
+import labs.task_tracker.enums.Types;
+import labs.task_tracker.exceptions.ManagerReaderException;
+import labs.task_tracker.exceptions.ManagerSaveException;
 import labs.task_tracker.history.HistoryManager;
 import labs.task_tracker.manager.InMemoryTaskManager;
 import labs.task_tracker.modelType.Epic;
 import labs.task_tracker.modelType.SubTask;
 import labs.task_tracker.modelType.Task;
-import labs.task_tracker.enums.Status;
-import labs.task_tracker.enums.Types;
-import labs.task_tracker.exceptions.ManagerReaderException;
-import labs.task_tracker.exceptions.ManagerSaveException;
-
-import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.StringJoiner;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
 
 
 public class FileBackedTaskManager extends InMemoryTaskManager {
 
     private final File file;
 
-    private final Path path = Path.of("taskANDstate.csv");
-    private static final String HEADER = "id,type,name,status,description,epic";
+    private static final String HEADER = "id,type,name,status,description,epic,startTime,duration";
 
-    public FileBackedTaskManager(File file, HistoryManager historyImplementation) {
+    public FileBackedTaskManager (File file, HistoryManager historyImplementation) {
         super(historyImplementation);
         this.file = file;
-        if (Files.exists(path)) {
+        if (Files.exists(file.toPath())) {
             loadFromFile(file);
         }
         else {
@@ -41,21 +42,21 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         }
     }
 
-    public void createFile() {
+    public void createFile () {
         try {
-            Path newFile = Files.createFile(path);
+            Path newFile = Files.createFile(file.toPath());
             System.out.println("Файл успешно создан" + newFile.toAbsolutePath());
         }
         catch (FileAlreadyExistsException e) {
-            System.out.println("Файл cуществует" + path.toAbsolutePath());
+            System.out.println("Файл cуществует" + file.getAbsolutePath());
         }
         catch (IOException e) {
             System.err.println("Ошибка в работе с файлов" + e.getMessage());
         }
     }
     
-    public void save() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("taskANDstate.csv", false))) {
+    public void save () {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, false))) {
             writer.write(HEADER);
             writer.newLine();
 
@@ -77,31 +78,31 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         }
         catch (IOException e) {
             throw new ManagerSaveException (
-                "Не удалось сохранить данные в файл " + path.toAbsolutePath(), e
+                "Не удалось сохранить данные в файл " + file.getAbsolutePath(), e
             );
         }
     }
 
     @Override
-    public Task addTask(String name, String sipattama) {
+    public Task addTask (String name, String description) {
 
-        Task task = super.addTask(name, sipattama);
+        Task task = super.addTask(name, description);
         save();
 
         return task;
     }
 
     @Override
-    public Epic addEpic(String name, String sipattama) {
-        Epic epic = super.addEpic(name, sipattama);
+    public Epic addEpic (String name, String description) {
+        Epic epic = super.addEpic(name, description);
         save();
 
         return epic;
     }
 
     @Override
-    public SubTask addSubTask(String name, String sipattama, int epicId) {
-        SubTask subTask = super.addSubTask(name, sipattama, epicId);
+    public SubTask addSubTask (String name, String description, int epicId) {
+        SubTask subTask = super.addSubTask(name, description, epicId);
         save();
 
         return subTask;
@@ -118,16 +119,23 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         } else {
             type = "TASK";
         }
+        String startTimeStr = task.getStartTime() == null
+            ? "" : task.getStartTime().toString();
+        String durationStr = task.getDuration() == null
+            ? "" : String.valueOf(task.getDuration().toMinutes());
+
         return String.join(",",
                 String.valueOf(task.getId()),
                 type,
                 task.getName(),
                 task.getStatus().name(),
-                task.getSipattama(),
-                epicId);
+                task.getDescription(),
+                epicId,
+                startTimeStr,
+                durationStr);
     }
 
-    public Task fromStringTask(String value) {
+    public Task fromStringTask (String value) {
         
         String[] parts = value.split(",", -1);
 
@@ -136,18 +144,28 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         String name = parts[2];
         Status status = Status.valueOf(parts[3]);
         String description = parts[4];
-        
+
+        LocalDateTime startTime = null;
+        Duration duration = null;
+
+        if (parts.length > 6 && !parts[6].isBlank()) {
+            startTime = LocalDateTime.parse(parts[6]);
+        }
+        if (parts.length > 7 && !parts[7].isBlank()) {
+            duration = Duration.ofMinutes(Long.parseLong(parts[7]));
+        }
+
         switch (type) {
             case TASK:
-                return new Task(name, description, id, status);
+                return new Task(name, description, id, status, duration, startTime);
             case EPIC: {
-                Epic epic = new Epic(name, description, id);
+                Epic epic = new Epic(name, description, id, duration, startTime);
                 epic.setStatus(status);
                 return epic;
             }
             case SUBTASK: {
                 int epicId = Integer.parseInt(parts[5]);
-                SubTask subTask = new SubTask(name, description, id, epicId);
+                SubTask subTask = new SubTask(name, description, id, epicId, duration, startTime);
                 subTask.setStatus(status);
                 return subTask;
             }
@@ -156,7 +174,7 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         }
     }
 
-    private static String toString(HistoryManager managers) {
+    private static String toString (HistoryManager managers) {
         StringJoiner joiner = new StringJoiner(",", "[", "]");
         joiner.setEmptyValue("История пуста");
 
@@ -167,7 +185,7 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
         return joiner.toString();
     }
 
-    private static List<Integer> fromStringList(String value) {
+    private static List<Integer> fromStringList (String value) {
         List<Integer> ids = new ArrayList<>();
         if (value == null || value.isBlank()) {
             return ids;
@@ -179,7 +197,7 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
     }
 
 
-    public void loadFromFile(File file) {
+    public void loadFromFile (File file) {
         try {
             List<String> loadedFile = Files.readAllLines(file.toPath());
 
@@ -231,6 +249,17 @@ public class FileBackedTaskManager extends InMemoryTaskManager {
 
             for (Epic epic : epics.values()) {
                 updateEpicStatus(epic);
+                updateEpicTime(epic);
+            }
+
+            tasksSorted.addAll(tasks.values());
+            tasksSorted.addAll(subTasks.values());
+
+            for (Task task : tasks.values()) {
+                takeSlots(task);
+            }
+            for (SubTask subtask : subTasks.values()) {
+                takeSlots(subtask);
             }
         }
         catch (IOException e) {
